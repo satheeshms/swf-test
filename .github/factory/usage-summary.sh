@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes a Claude run's result, token usage and cost (from `claude -p --output-format json`) to the job summary and the log.
+# Writes a Claude run's result, token usage and cost (from `claude -p --output-format json`) to the job summary page and the log.
 set -euo pipefail
 f=${1:?usage: usage-summary.sh <claude-output.json>}
 out=${GITHUB_STEP_SUMMARY:-/dev/stdout}
@@ -8,8 +8,6 @@ if ! jq -e '.type == "result"' "$f" >/dev/null 2>&1; then
   echo "## Claude run: no usage data (the CLI didn't finish with a result)" >> "$out"
   exit 0
 fi
-
-jq -r '.result // ""' "$f"   # the run's own final summary, for the log
 
 jq -r '
   def n: . // 0;
@@ -32,4 +30,4 @@ jq -r '
   (.result // ""),
   "",
   "</details>"
-' "$f" >> "$out"
+' "$f" | tee -a "$out"   # the job summary page, and the log
