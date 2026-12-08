@@ -45,7 +45,8 @@ class UpdateProjectTest {
 	void updatesEveryEditableField() throws Exception {
 		put(existing.getId(), """
 				{"name": "renamed", "githubRepo": "acme/renamed", "ownerEmail": "new@example.com",
-				 "linearProjectUrl": "https://linear.app/acme/project/renamed", "teamName": "Core"}
+				 "linearProjectUrl": "https://linear.app/acme/project/renamed", "teamName": "Core",
+				 "updatedBy": "editor@example.com"}
 				""")
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.id").value(existing.getId().toString()))
@@ -53,11 +54,13 @@ class UpdateProjectTest {
 			.andExpect(jsonPath("$.githubRepo").value("acme/renamed"))
 			.andExpect(jsonPath("$.ownerEmail").value("new@example.com"))
 			.andExpect(jsonPath("$.linearProjectUrl").value("https://linear.app/acme/project/renamed"))
-			.andExpect(jsonPath("$.teamName").value("Core"));
+			.andExpect(jsonPath("$.teamName").value("Core"))
+			.andExpect(jsonPath("$.updatedBy").value("editor@example.com"));
 
 		Project stored = projects.findById(existing.getId()).orElseThrow();
 		assertThat(stored.getName()).isEqualTo("renamed");
 		assertThat(stored.getTeamName()).isEqualTo("Core");
+		assertThat(stored.getUpdatedBy()).isEqualTo("editor@example.com");
 	}
 
 	@Test
@@ -95,7 +98,9 @@ class UpdateProjectTest {
 			"githubRepo       | acme",
 			"ownerEmail       | not-an-email",
 			"linearProjectUrl | https://example.com/acme",
-			"teamName         | NULL" })
+			"teamName         | NULL",
+			"updatedBy        | NULL",
+			"updatedBy        | not-an-email" })
 	void rejectsInvalidField(String field, String value) throws Exception {
 		String json = body("registry", "acme/registry").replaceFirst(
 				"\"" + field + "\": \"[^\"]*\"",
@@ -146,13 +151,14 @@ class UpdateProjectTest {
 
 	private static ProjectRequest request(String name, String githubRepo) {
 		return new ProjectRequest(name, githubRepo, "owner@example.com",
-				"https://linear.app/acme/project/registry", "Platform", "creator@example.com");
+				"https://linear.app/acme/project/registry", "Platform", "creator@example.com", null);
 	}
 
 	private static String body(String name, String githubRepo) {
 		return """
 				{"name": "%s", "githubRepo": "%s", "ownerEmail": "owner@example.com",
-				 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform"}
+				 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform",
+				 "updatedBy": "editor@example.com"}
 				""".formatted(name, githubRepo);
 	}
 
