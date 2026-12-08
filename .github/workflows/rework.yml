@@ -49,3 +49,6 @@ jobs:
             --mcp-config "$RUNNER_TEMP/mcp.json" \
             --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear" \
             --max-turns 150
+      # The run checks out the PR branch, which may predate .github/actions; restore it so the setup action's post steps can run.
+      - if: always()
+        run: git checkout -f ${{ github.sha }}
