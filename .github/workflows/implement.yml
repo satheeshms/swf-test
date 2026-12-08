@@ -66,4 +66,8 @@ jobs:
           claude -p "Follow .github/factory/implement.md. Your ticket is ${{ matrix.ticket }}." \
             --mcp-config "$RUNNER_TEMP/mcp.json" \
             --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear" \
-            --max-turns 150
+            --max-turns 150 \
+            --output-format json > "$RUNNER_TEMP/claude.json"
+      - name: Claude usage
+        if: always()
+        run: .github/factory/usage-summary.sh "$RUNNER_TEMP/claude.json"

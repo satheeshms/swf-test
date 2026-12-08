@@ -35,4 +35,8 @@ jobs:
           claude -p "Follow .github/factory/review.md. Your PR is #${{ inputs.pr }}." \
             --mcp-config "$RUNNER_TEMP/mcp.json" \
             --allowedTools "Bash,Read,Glob,Grep,mcp__linear" \
-            --max-turns 100
+            --max-turns 100 \
+            --output-format json > "$RUNNER_TEMP/claude.json"
+      - name: Claude usage
+        if: always()
+        run: .github/factory/usage-summary.sh "$RUNNER_TEMP/claude.json"
