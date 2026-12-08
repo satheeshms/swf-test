@@ -13,6 +13,17 @@ One entry per onboarded project, with details such as:
 - Source repository
 - Onboarding date and current status
 
+## Development
+
+Java 25, Spring Boot 4.0, Gradle, Postgres 19. Docker must be running.
+
+```sh
+./gradlew build      # compile and test (tests start Postgres via Testcontainers)
+./gradlew bootRun    # run locally (starts Postgres from compose.yaml)
+```
+
+CI runs `./gradlew build` on every PR and push to `main` (`.github/workflows/ci.yml`).
+
 ## Adding a project
 
 1. Create a branch.
