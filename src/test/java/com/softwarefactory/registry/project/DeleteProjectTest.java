@@ -1,5 +1,6 @@
 package com.softwarefactory.registry.project;
 
+import com.softwarefactory.registry.project.repository.ProjectRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;

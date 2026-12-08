@@ -1,5 +1,8 @@
 package com.softwarefactory.registry.project;
 
+import com.softwarefactory.registry.project.model.Project;
+import com.softwarefactory.registry.project.model.ProjectRequest;
+import com.softwarefactory.registry.project.repository.ProjectRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
