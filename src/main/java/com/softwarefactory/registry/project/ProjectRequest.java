@@ -1,7 +1,9 @@
 package com.softwarefactory.registry.project;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -11,5 +13,7 @@ public record ProjectRequest(
 		@NotBlank @Pattern(regexp = "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", message = "must be in owner/repo format") String githubRepo,
 		@NotBlank @Email String ownerEmail,
 		@NotBlank @Pattern(regexp = "https://linear\\.app/.+", message = "must be an https://linear.app/ URL") String linearProjectUrl,
-		@NotBlank @Size(max = 100) String teamName) {
+		@NotBlank @Size(max = 100) String teamName,
+		/** Required on create; ignored on update, so the creator never changes. */
+		@NotNull(groups = OnCreate.class) @Valid UserDetails createdBy) {
 }

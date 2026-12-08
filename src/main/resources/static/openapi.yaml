@@ -152,6 +152,16 @@ components:
         teamName:
           type: string
           maxLength: 100
+        createdBy:
+          $ref: '#/components/schemas/UserDetails'
+          description: Required on create; ignored on update, so the creator never changes.
+    UserDetails:
+      type: object
+      required: [emailId]
+      properties:
+        emailId:
+          type: string
+          format: email
     Project:
       allOf:
         - $ref: '#/components/schemas/ProjectRequest'

@@ -49,8 +49,29 @@ class CreateProjectTest {
 			.andExpect(jsonPath("$.ownerEmail").value("owner@example.com"))
 			.andExpect(jsonPath("$.linearProjectUrl").value("https://linear.app/acme/project/registry"))
 			.andExpect(jsonPath("$.teamName").value("Platform"))
+			.andExpect(jsonPath("$.createdBy.emailId").value("creator@example.com"))
 			.andExpect(jsonPath("$.createdAt").isNotEmpty())
 			.andExpect(jsonPath("$.updatedAt").isNotEmpty());
+	}
+
+	@Test
+	void rejectsMissingCreatedBy() throws Exception {
+		expectInvalid(body("registry", "acme/registry").replace("\"createdBy\": {\"emailId\": \"creator@example.com\"}", "\"x\": 1"), "createdBy");
+	}
+
+	@Test
+	void rejectsInvalidCreatedByEmail() throws Exception {
+		expectInvalid(body("registry", "acme/registry").replace("creator@example.com", "nope"), "['createdBy.emailId']");
+	}
+
+	@Test
+	void updateKeepsCreatedBy() throws Exception {
+		String location = post(body("registry", "acme/registry")).andReturn().getResponse().getHeader("Location");
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(location)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(body("registry", "acme/registry").replace("creator@example.com", "other@example.com")))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.createdBy.emailId").value("creator@example.com"));
 	}
 
 	@Test
@@ -127,7 +148,7 @@ class CreateProjectTest {
 		post(json)
 			.andExpect(status().isBadRequest())
 			.andExpect(header().string("Content-Type", MediaType.APPLICATION_PROBLEM_JSON_VALUE))
-			.andExpect(jsonPath("$.errors." + field).exists());
+			.andExpect(jsonPath("$.errors" + (field.startsWith("[") ? field : "." + field)).exists());
 	}
 
 	private ResultActions post(String json) throws Exception {
@@ -140,7 +161,8 @@ class CreateProjectTest {
 	private static String body(String name, String githubRepo) {
 		return """
 				{"name": "%s", "githubRepo": "%s", "ownerEmail": "owner@example.com",
-				 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform"}
+				 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform",
+				 "createdBy": {"emailId": "creator@example.com"}}
 				""".formatted(name, githubRepo);
 	}
 

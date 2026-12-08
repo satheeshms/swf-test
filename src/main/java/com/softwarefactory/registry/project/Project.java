@@ -3,6 +3,7 @@ package com.softwarefactory.registry.project;
 import java.time.Instant;
 import java.util.UUID;
 
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -26,6 +27,9 @@ public class Project {
 
 	private String teamName;
 
+	@Embedded
+	private UserDetails createdBy;
+
 	@CreationTimestamp
 	private Instant createdAt;
 
@@ -41,6 +45,7 @@ public class Project {
 		this.ownerEmail = request.ownerEmail();
 		this.linearProjectUrl = request.linearProjectUrl();
 		this.teamName = request.teamName();
+		this.createdBy = request.createdBy();
 	}
 
 	void update(ProjectRequest request) {
@@ -75,6 +80,10 @@ public class Project {
 
 	public String getTeamName() {
 		return teamName;
+	}
+
+	public UserDetails getCreatedBy() {
+		return createdBy;
 	}
 
 	public Instant getCreatedAt() {
