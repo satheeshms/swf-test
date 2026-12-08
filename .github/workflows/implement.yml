@@ -55,20 +55,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+      - uses: ./.github/actions/factory-setup
         with:
-          distribution: corretto
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          npm install -g @anthropic-ai/claude-code
-          jq -n --arg key "$LINEAR_API_KEY" \
-            '{mcpServers: {linear: {type: "http", url: "https://mcp.linear.app/mcp", headers: {Authorization: ("Bearer " + $key)}}}}' \
-            > "$RUNNER_TEMP/mcp.json"
-        env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          linear-api-key: ${{ secrets.LINEAR_API_KEY }}
       - name: Run the implementer on ${{ matrix.ticket }}
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

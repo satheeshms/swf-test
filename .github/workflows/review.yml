@@ -1,0 +1,38 @@
+name: Review
+
+# The automated review task: one cold review of one PR, then PASS (PR leaves draft) or FAIL (starts a rework run).
+# Started by implementer and rework runs, or by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number"
+        required: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read         # a reviewer can't push
+      pull-requests: write   # post the review, mark the PR ready
+      actions: write         # start rework with workflow_dispatch
+    concurrency:
+      group: pr-${{ inputs.pr }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/factory-setup
+        with:
+          linear-api-key: ${{ secrets.LINEAR_API_KEY }}
+      - name: Review PR ${{ inputs.pr }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          claude -p "Follow .github/factory/review.md. Your PR is #${{ inputs.pr }}." \
+            --mcp-config "$RUNNER_TEMP/mcp.json" \
+            --allowedTools "Bash,Read,Glob,Grep,mcp__linear" \
+            --max-turns 100
