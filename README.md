@@ -22,6 +22,8 @@ Java 25, Spring Boot 4.0, Gradle, Postgres 19. Docker must be running.
 ./gradlew bootRun    # run locally (starts Postgres from compose.yaml)
 ```
 
+Swagger UI is served at <http://localhost:8080/swagger-ui.html>. It loads `/openapi.yaml` on every page load and lets you execute requests (it fetches the Swagger UI assets from unpkg.com, so the browser needs internet access).
+
 CI runs `./gradlew build` on every PR and push to `main` (`.github/workflows/ci.yml`).
 
 ## Adding a project
