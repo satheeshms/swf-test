@@ -13,5 +13,7 @@ public record ProjectRequest(
 		@NotBlank @Pattern(regexp = "https://linear\\.app/.+", message = "must be an https://linear.app/ URL") String linearProjectUrl,
 		@NotBlank @Size(max = 100) String teamName,
 		/** Required on create; ignored on update, so the creator never changes. */
-		@NotBlank(groups = OnCreate.class) @Email String createdBy) {
+		@NotBlank(groups = OnCreate.class) @Email String createdBy,
+		/** Required on update; ignored on create. */
+		@NotBlank(groups = OnUpdate.class) @Email String updatedBy) {
 }

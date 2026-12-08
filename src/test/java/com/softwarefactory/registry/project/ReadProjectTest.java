@@ -127,7 +127,7 @@ class ReadProjectTest {
 
 	private Project save(String name) {
 		return projects.save(new Project(new ProjectRequest(name, "acme/" + name, "owner@example.com",
-				"https://linear.app/acme/project/registry", "Platform", "creator@example.com")));
+				"https://linear.app/acme/project/registry", "Platform", "creator@example.com", null)));
 	}
 
 }

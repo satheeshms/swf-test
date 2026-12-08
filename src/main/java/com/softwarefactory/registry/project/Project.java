@@ -30,6 +30,9 @@ public class Project {
 	@Column(name = "created_by_email_id")
 	private String createdBy;
 
+	@Column(name = "updated_by_email_id")
+	private String updatedBy;
+
 	@CreationTimestamp
 	private Instant createdAt;
 
@@ -54,6 +57,7 @@ public class Project {
 		this.ownerEmail = request.ownerEmail();
 		this.linearProjectUrl = request.linearProjectUrl();
 		this.teamName = request.teamName();
+		this.updatedBy = request.updatedBy();
 		// Marks the entity dirty so an identical PUT still writes and gets a new updatedAt.
 		this.updatedAt = Instant.now();
 	}
@@ -84,6 +88,10 @@ public class Project {
 
 	public String getCreatedBy() {
 		return createdBy;
+	}
+
+	public String getUpdatedBy() {
+		return updatedBy;
 	}
 
 	public Instant getCreatedAt() {

@@ -69,9 +69,18 @@ class CreateProjectTest {
 		String location = post(body("registry", "acme/registry")).andReturn().getResponse().getHeader("Location");
 		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(location)
 				.contentType(MediaType.APPLICATION_JSON)
-				.content(body("registry", "acme/registry").replace("creator@example.com", "other@example.com")))
+				.content(body("registry", "acme/registry").replace("creator@example.com", "other@example.com")
+					.replace("}", ", \"updatedBy\": \"editor@example.com\"}")))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.createdBy").value("creator@example.com"));
+			.andExpect(jsonPath("$.createdBy").value("creator@example.com"))
+			.andExpect(jsonPath("$.updatedBy").value("editor@example.com"));
+	}
+
+	@Test
+	void createIgnoresUpdatedBy() throws Exception {
+		post(body("registry", "acme/registry").replace("}", ", \"updatedBy\": \"editor@example.com\"}"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.updatedBy").doesNotExist());
 	}
 
 	@Test

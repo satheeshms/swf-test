@@ -3,7 +3,6 @@ package com.softwarefactory.registry.project;
 import java.net.URI;
 import java.util.UUID;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.PageRequest;
@@ -50,7 +49,7 @@ class ProjectController {
 	}
 
 	@PutMapping("/{id}")
-	Project update(@PathVariable UUID id, @Valid @RequestBody ProjectRequest request) {
+	Project update(@PathVariable UUID id, @Validated(OnUpdate.class) @RequestBody ProjectRequest request) {
 		Project project = projects.findById(id)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "project not found"));
 		project.update(request);
