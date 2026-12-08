@@ -43,6 +43,16 @@ public class Project {
 		this.teamName = request.teamName();
 	}
 
+	void update(ProjectRequest request) {
+		this.name = request.name();
+		this.githubRepo = request.githubRepo();
+		this.ownerEmail = request.ownerEmail();
+		this.linearProjectUrl = request.linearProjectUrl();
+		this.teamName = request.teamName();
+		// Marks the entity dirty so an identical PUT still writes and gets a new updatedAt.
+		this.updatedAt = Instant.now();
+	}
+
 	public UUID getId() {
 		return id;
 	}
