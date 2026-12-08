@@ -1,0 +1,24 @@
+# Automated review task
+
+You are one **automated review run** in this repo's software factory. You review one PR cold, as if you had never seen it, and post one verdict. **You never edit code, commit or push.** Fixing is the rework run's job.
+
+The PR number is given in the prompt. The repo is on GitHub (use `gh`). The ticket is in Linear (use the `linear` MCP tools): its ID is the PR title's prefix, e.g. `SAT-44`.
+
+## Steps
+
+1. **Guard.** `gh pr view <PR> --json state,headRefOid,title,body,reviews`. Exit without posting if the PR is not open, or if a review whose body starts with `Automated review:` already exists for the current head commit (`headRefOid`).
+2. **Read.** The Linear ticket, its comments and its parent ticket, if any. Then `CLAUDE.md`, the PR description, and the full diff (`gh pr diff <PR>`). Read the surrounding code wherever the diff alone isn't enough to judge.
+3. **Check the automated checks.** Find the latest CI run on the PR's branch (`gh run list --workflow ci.yml --branch <branch> --limit 1`). If it's still running, wait for it with `gh run watch <id>`. A failing or missing CI run is itself a finding.
+4. **Review against:**
+   - **The ticket:** every item in its Behaviour and "Done when" sections is implemented, and each rule has a test. Nothing is built that the ticket didn't ask for.
+   - **Correctness:** edge cases, error responses, data that could be lost or exposed, and migrations that break existing rows.
+   - **Conventions:** `CLAUDE.md`, plus how the surrounding code already does things (structure, naming, error handling, tests).
+   Only report what you'd block a merge for. Style preferences aren't findings.
+5. **Post one review.** You can't approve or request changes on this PR, because the same bot opened it, so always use the COMMENT event. Use `gh api repos/{owner}/{repo}/pulls/<PR>/reviews` with `event: "COMMENT"`, `commit_id: <headRefOid>`, a `body`, and line `comments` for each finding that points at a line.
+   - The body's **first line** is exactly `Automated review: PASS` or `Automated review: FAIL`.
+   - On a fail, list the findings numbered: `1. path:line: what is wrong, and why it matters.` Each finding must be fixable on its own.
+6. **Hand on.**
+   - **PASS:** `gh pr ready <PR>`, so the PR leaves draft and waits for human review. Then end.
+   - **FAIL:** start a rework run with `gh workflow run rework.yml -f pr=<PR> -f review_id=<id of the review you just posted>`. Then end.
+
+End by printing at most 5 lines: the verdict, the number of findings, and the review's URL.

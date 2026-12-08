@@ -1,0 +1,24 @@
+name: Factory run setup
+description: Java 25, Gradle, a git identity, the Claude Code CLI, and Linear's MCP config at $RUNNER_TEMP/mcp.json.
+inputs:
+  linear-api-key:
+    description: Linear personal API key
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: corretto
+        java-version: '25'
+    - uses: gradle/actions/setup-gradle@v4
+    - shell: bash
+      env:
+        LINEAR_API_KEY: ${{ inputs.linear-api-key }}
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        npm install -g @anthropic-ai/claude-code
+        jq -n --arg key "$LINEAR_API_KEY" \
+          '{mcpServers: {linear: {type: "http", url: "https://mcp.linear.app/mcp", headers: {Authorization: ("Bearer " + $key)}}}}' \
+          > "$RUNNER_TEMP/mcp.json"

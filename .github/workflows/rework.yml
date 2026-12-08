@@ -1,0 +1,51 @@
+name: Rework
+
+# The rework task: fix exactly what one review named, push, and start a new automated review.
+# Started by a failed automated review, or by a trusted human submitting "Request changes".
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number"
+        required: true
+      review_id:
+        description: "ID of the review to address"
+        required: true
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  rework:
+    # The repo is public: only the owner, members and collaborators can start a run that holds our secrets.
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.review.state == 'changes_requested' &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write        # push fixes to the PR branch
+      pull-requests: write   # comment on the PR
+      actions: write         # start CI and review with workflow_dispatch
+    concurrency:
+      group: pr-${{ inputs.pr || github.event.pull_request.number }}
+      cancel-in-progress: false
+    env:
+      PR: ${{ inputs.pr || github.event.pull_request.number }}
+      REVIEW_ID: ${{ inputs.review_id || github.event.review.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/factory-setup
+        with:
+          linear-api-key: ${{ secrets.LINEAR_API_KEY }}
+      - name: Rework PR ${{ env.PR }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          claude -p "Follow .github/factory/rework.md. Your PR is #$PR and the review to address is $REVIEW_ID." \
+            --mcp-config "$RUNNER_TEMP/mcp.json" \
+            --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear" \
+            --max-turns 150
