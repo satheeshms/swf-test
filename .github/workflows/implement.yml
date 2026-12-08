@@ -1,0 +1,79 @@
+name: Implement
+
+# The implementer task: every 15 minutes, build up to 3 Linear tickets labelled `ready`.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: "Run on this ticket only, e.g. SAT-41 (it must still be labelled ready)"
+        required: false
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      tickets: ${{ steps.pick.outputs.tickets }}
+    steps:
+      - id: pick
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          TICKET: ${{ inputs.ticket }}
+        run: |
+          if [ -n "$TICKET" ]; then
+            echo "tickets=$(jq -cn --arg t "$TICKET" '[$t]')" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # shortcut: blockers are checked by each run's guard, not here; filter them here if blocked tickets waste runs.
+          query='{ issues(first: 3, filter: { team: { key: { eq: "SAT" } }, labels: { name: { eq: "ready" } }, state: { type: { nin: ["completed", "canceled"] } } }) { nodes { identifier } } }'
+          tickets=$(curl -sf https://api.linear.app/graphql \
+            -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" \
+            -d "$(jq -cn --arg q "$query" '{query: $q}')" | jq -c '[.data.issues.nodes[].identifier]')
+          echo "tickets=$tickets" >> "$GITHUB_OUTPUT"
+          echo "Picked: $tickets"
+
+  implement:
+    needs: pick
+    if: needs.pick.outputs.tickets != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write        # push the branch
+      pull-requests: write   # open the draft PR
+      actions: write         # start CI with workflow_dispatch
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        ticket: ${{ fromJSON(needs.pick.outputs.tickets) }}
+    concurrency:
+      group: implement-${{ matrix.ticket }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm install -g @anthropic-ai/claude-code
+          jq -n --arg key "$LINEAR_API_KEY" \
+            '{mcpServers: {linear: {type: "http", url: "https://mcp.linear.app/mcp", headers: {Authorization: ("Bearer " + $key)}}}}' \
+            > "$RUNNER_TEMP/mcp.json"
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+      - name: Run the implementer on ${{ matrix.ticket }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          claude -p "Follow .github/factory/implement.md. Your ticket is ${{ matrix.ticket }}." \
+            --mcp-config "$RUNNER_TEMP/mcp.json" \
+            --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear" \
+            --max-turns 150
