@@ -48,7 +48,11 @@ jobs:
           claude -p "Follow .github/factory/rework.md. Your PR is #$PR and the review to address is $REVIEW_ID." \
             --mcp-config "$RUNNER_TEMP/mcp.json" \
             --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear" \
-            --max-turns 150
+            --max-turns 150 \
+            --output-format json > "$RUNNER_TEMP/claude.json"
       # The run checks out the PR branch, which may predate .github/actions; restore it so the setup action's post steps can run.
       - if: always()
         run: git checkout -f ${{ github.sha }}
+      - name: Claude usage
+        if: always()
+        run: .github/factory/usage-summary.sh "$RUNNER_TEMP/claude.json"
