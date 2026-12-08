@@ -1,5 +1,6 @@
 package com.softwarefactory.registry.project;
 
+import com.softwarefactory.registry.project.repository.ProjectRepository;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;

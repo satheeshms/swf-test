@@ -1,4 +1,4 @@
-package com.softwarefactory.registry.project;
+package com.softwarefactory.registry.project.model;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -42,7 +42,7 @@ public class Project {
 	protected Project() {
 	}
 
-	Project(ProjectRequest request) {
+	public Project(ProjectRequest request) {
 		this.name = request.name();
 		this.githubRepo = request.githubRepo();
 		this.ownerEmail = request.ownerEmail();
@@ -51,7 +51,7 @@ public class Project {
 		this.createdBy = request.createdBy();
 	}
 
-	void update(ProjectRequest request) {
+	public void update(ProjectRequest request) {
 		this.name = request.name();
 		this.githubRepo = request.githubRepo();
 		this.ownerEmail = request.ownerEmail();

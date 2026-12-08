@@ -1,5 +1,11 @@
-package com.softwarefactory.registry.project;
+package com.softwarefactory.registry.project.rest;
 
+import com.softwarefactory.registry.project.model.OnCreate;
+import com.softwarefactory.registry.project.model.OnUpdate;
+import com.softwarefactory.registry.project.model.Project;
+import com.softwarefactory.registry.project.model.ProjectPage;
+import com.softwarefactory.registry.project.model.ProjectRequest;
+import com.softwarefactory.registry.project.repository.ProjectRepository;
 import java.net.URI;
 import java.util.UUID;
 
