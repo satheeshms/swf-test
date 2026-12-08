@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-class ProjectCreateTests {
+class CreateProjectTest {
 
 	@Autowired
 	MockMvc mvc;
@@ -82,6 +82,17 @@ class ProjectCreateTests {
 	@Test
 	void rejectsNameLongerThan100() throws Exception {
 		create(body("x".repeat(101), "acme/a", "a@acme.io", "https://linear.app/x", "t")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void namesEachInvalidField() throws Exception {
+		create(body("", "bad", "bad", "bad", "t"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors.name", notNullValue()))
+			.andExpect(jsonPath("$.errors.githubRepo").value("must be in owner/repo format"))
+			.andExpect(jsonPath("$.errors.ownerEmail", notNullValue()))
+			.andExpect(jsonPath("$.errors.linearProjectUrl").value("must be an https://linear.app/ URL"))
+			.andExpect(jsonPath("$.errors.teamName").doesNotExist());
 	}
 
 	@Test
