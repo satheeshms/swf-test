@@ -28,7 +28,8 @@ class OpenApiSpecTest {
 			.getContentAsString();
 		assertThat(body).contains("openapi: 3.0.3")
 			.contains("/api/v1/projects:")
-			.contains("/api/v1/projects/{id}:");
+			.contains("/api/v1/projects/{id}:")
+			.contains("createdBy:");
 	}
 
 }

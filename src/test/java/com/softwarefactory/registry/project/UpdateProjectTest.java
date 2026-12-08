@@ -146,7 +146,7 @@ class UpdateProjectTest {
 
 	private static ProjectRequest request(String name, String githubRepo) {
 		return new ProjectRequest(name, githubRepo, "owner@example.com",
-				"https://linear.app/acme/project/registry", "Platform");
+				"https://linear.app/acme/project/registry", "Platform", "creator@example.com");
 	}
 
 	private static String body(String name, String githubRepo) {

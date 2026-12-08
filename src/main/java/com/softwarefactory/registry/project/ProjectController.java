@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +33,7 @@ class ProjectController {
 	}
 
 	@PostMapping
-	ResponseEntity<Project> create(@Valid @RequestBody ProjectRequest request) {
+	ResponseEntity<Project> create(@Validated(OnCreate.class) @RequestBody ProjectRequest request) {
 		Project project = projects.save(new Project(request));
 		return ResponseEntity.created(URI.create("/api/v1/projects/" + project.getId())).body(project);
 	}

@@ -26,7 +26,8 @@ class DeleteProjectTest {
 
 	private static final String BODY = """
 			{"name": "registry", "githubRepo": "acme/registry", "ownerEmail": "owner@example.com",
-			 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform"}
+			 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform",
+			 "createdBy": "creator@example.com"}
 			""";
 
 	@Autowired
