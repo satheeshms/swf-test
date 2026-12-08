@@ -3,7 +3,7 @@ package com.softwarefactory.registry.project;
 import java.time.Instant;
 import java.util.UUID;
 
-import jakarta.persistence.Embedded;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -27,8 +27,8 @@ public class Project {
 
 	private String teamName;
 
-	@Embedded
-	private UserDetails createdBy;
+	@Column(name = "created_by_email_id")
+	private String createdBy;
 
 	@CreationTimestamp
 	private Instant createdAt;
@@ -82,7 +82,7 @@ public class Project {
 		return teamName;
 	}
 
-	public UserDetails getCreatedBy() {
+	public String getCreatedBy() {
 		return createdBy;
 	}
 

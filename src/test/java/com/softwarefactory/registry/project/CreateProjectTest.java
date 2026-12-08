@@ -49,19 +49,19 @@ class CreateProjectTest {
 			.andExpect(jsonPath("$.ownerEmail").value("owner@example.com"))
 			.andExpect(jsonPath("$.linearProjectUrl").value("https://linear.app/acme/project/registry"))
 			.andExpect(jsonPath("$.teamName").value("Platform"))
-			.andExpect(jsonPath("$.createdBy.emailId").value("creator@example.com"))
+			.andExpect(jsonPath("$.createdBy").value("creator@example.com"))
 			.andExpect(jsonPath("$.createdAt").isNotEmpty())
 			.andExpect(jsonPath("$.updatedAt").isNotEmpty());
 	}
 
 	@Test
 	void rejectsMissingCreatedBy() throws Exception {
-		expectInvalid(body("registry", "acme/registry").replace("\"createdBy\": {\"emailId\": \"creator@example.com\"}", "\"x\": 1"), "createdBy");
+		expectInvalid(body("registry", "acme/registry").replace("\"createdBy\": \"creator@example.com\"", "\"x\": 1"), "createdBy");
 	}
 
 	@Test
 	void rejectsInvalidCreatedByEmail() throws Exception {
-		expectInvalid(body("registry", "acme/registry").replace("creator@example.com", "nope"), "['createdBy.emailId']");
+		expectInvalid(body("registry", "acme/registry").replace("creator@example.com", "nope"), "createdBy");
 	}
 
 	@Test
@@ -71,7 +71,7 @@ class CreateProjectTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body("registry", "acme/registry").replace("creator@example.com", "other@example.com")))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.createdBy.emailId").value("creator@example.com"));
+			.andExpect(jsonPath("$.createdBy").value("creator@example.com"));
 	}
 
 	@Test
@@ -162,7 +162,7 @@ class CreateProjectTest {
 		return """
 				{"name": "%s", "githubRepo": "%s", "ownerEmail": "owner@example.com",
 				 "linearProjectUrl": "https://linear.app/acme/project/registry", "teamName": "Platform",
-				 "createdBy": {"emailId": "creator@example.com"}}
+				 "createdBy": "creator@example.com"}
 				""".formatted(name, githubRepo);
 	}
 
