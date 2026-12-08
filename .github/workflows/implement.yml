@@ -3,7 +3,8 @@ name: Implement
 # The implementer task: every 15 minutes, build up to 3 Linear tickets labelled `ready`.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Off the hour marks: GitHub delays or drops scheduled runs at :00 under load.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       ticket:
