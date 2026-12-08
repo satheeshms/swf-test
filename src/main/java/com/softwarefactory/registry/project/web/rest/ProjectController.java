@@ -1,4 +1,4 @@
-package com.softwarefactory.registry.project.rest;
+package com.softwarefactory.registry.project.web.rest;
 
 import com.softwarefactory.registry.project.model.OnCreate;
 import com.softwarefactory.registry.project.model.OnUpdate;
