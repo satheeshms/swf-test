@@ -5,11 +5,15 @@ inputs:
     description: Linear personal API key
     required: true
   grafana-otlp-endpoint:
-    description: Grafana Cloud OTLP endpoint. Telemetry stays off unless this and grafana-otlp-headers are both set.
+    description: Grafana Cloud OTLP endpoint. Telemetry stays off unless this, grafana-otlp-instance-id and grafana-otlp-token are all set.
     required: false
     default: ''
-  grafana-otlp-headers:
-    description: Grafana Cloud OTLP headers, passed through unchanged (Authorization=Basic%20...).
+  grafana-otlp-instance-id:
+    description: Grafana Cloud instance ID (the OTLP username).
+    required: false
+    default: ''
+  grafana-otlp-token:
+    description: Grafana Cloud API token with metrics:write and logs:write scopes.
     required: false
     default: ''
   task:
@@ -46,22 +50,26 @@ runs:
       shell: bash
       env:
         OTLP_ENDPOINT: ${{ inputs.grafana-otlp-endpoint }}
-        OTLP_HEADERS: ${{ inputs.grafana-otlp-headers }}
+        OTLP_INSTANCE_ID: ${{ inputs.grafana-otlp-instance-id }}
+        OTLP_TOKEN: ${{ inputs.grafana-otlp-token }}
         TASK: ${{ inputs.task }}
         TICKET: ${{ inputs.ticket }}
         PR: ${{ inputs.pr }}
         RUN_ID: ${{ github.run_id }}
       run: |
-        if [ -z "$OTLP_ENDPOINT" ] || [ -z "$OTLP_HEADERS" ]; then
+        if [ -z "$OTLP_ENDPOINT" ] || [ -z "$OTLP_INSTANCE_ID" ] || [ -z "$OTLP_TOKEN" ]; then
           echo "Telemetry off: Grafana secrets not set."
           exit 0
         fi
         # Env values must be single-line, or they could inject extra variables.
-        case "$OTLP_ENDPOINT$OTLP_HEADERS$TASK$TICKET$PR" in
+        case "$OTLP_ENDPOINT$OTLP_INSTANCE_ID$OTLP_TOKEN$TASK$TICKET$PR" in
           *$'\n'*|*$'\r'*) echo "Telemetry off: multi-line value." ; exit 0 ;;
         esac
         echo "::add-mask::$OTLP_ENDPOINT"
-        echo "::add-mask::$OTLP_HEADERS"
+        echo "::add-mask::$OTLP_INSTANCE_ID"
+        echo "::add-mask::$OTLP_TOKEN"
+        basic=$(printf '%s:%s' "$OTLP_INSTANCE_ID" "$OTLP_TOKEN" | base64 -w0)
+        echo "::add-mask::$basic"
         attrs="task=$TASK,gh_run_id=$RUN_ID"
         [ -n "$TICKET" ] && attrs="$attrs,ticket=$TICKET"
         [ -n "$PR" ] && attrs="$attrs,pr=$PR"
@@ -71,7 +79,7 @@ runs:
           echo "OTEL_LOGS_EXPORTER=otlp"
           echo "OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf"
           echo "OTEL_EXPORTER_OTLP_ENDPOINT=$OTLP_ENDPOINT"
-          echo "OTEL_EXPORTER_OTLP_HEADERS=$OTLP_HEADERS"
+          echo "OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20$basic"
           echo "OTEL_METRIC_EXPORT_INTERVAL=10000"
           echo "OTEL_RESOURCE_ATTRIBUTES=$attrs"
         } >> "$GITHUB_ENV"
