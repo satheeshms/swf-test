@@ -4,6 +4,26 @@ inputs:
   linear-api-key:
     description: Linear personal API key
     required: true
+  grafana-otlp-endpoint:
+    description: Grafana Cloud OTLP endpoint. Telemetry stays off unless this and grafana-otlp-headers are both set.
+    required: false
+    default: ''
+  grafana-otlp-headers:
+    description: Grafana Cloud OTLP headers, passed through unchanged (Authorization=Basic%20...).
+    required: false
+    default: ''
+  task:
+    description: implement, review or rework. Becomes the `task` metric attribute.
+    required: false
+    default: ''
+  ticket:
+    description: Ticket ID (implement). Becomes the `ticket` metric attribute.
+    required: false
+    default: ''
+  pr:
+    description: PR number (review and rework). Becomes the `pr` metric attribute.
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -22,3 +42,37 @@ runs:
         jq -n --arg key "$LINEAR_API_KEY" \
           '{mcpServers: {linear: {type: "http", url: "https://mcp.linear.app/mcp", headers: {Authorization: ("Bearer " + $key)}}}}' \
           > "$RUNNER_TEMP/mcp.json"
+    - name: Claude Code telemetry (Grafana Cloud)
+      shell: bash
+      env:
+        OTLP_ENDPOINT: ${{ inputs.grafana-otlp-endpoint }}
+        OTLP_HEADERS: ${{ inputs.grafana-otlp-headers }}
+        TASK: ${{ inputs.task }}
+        TICKET: ${{ inputs.ticket }}
+        PR: ${{ inputs.pr }}
+        RUN_ID: ${{ github.run_id }}
+      run: |
+        if [ -z "$OTLP_ENDPOINT" ] || [ -z "$OTLP_HEADERS" ]; then
+          echo "Telemetry off: Grafana secrets not set."
+          exit 0
+        fi
+        # Env values must be single-line, or they could inject extra variables.
+        case "$OTLP_ENDPOINT$OTLP_HEADERS$TASK$TICKET$PR" in
+          *$'\n'*|*$'\r'*) echo "Telemetry off: multi-line value." ; exit 0 ;;
+        esac
+        echo "::add-mask::$OTLP_ENDPOINT"
+        echo "::add-mask::$OTLP_HEADERS"
+        attrs="task=$TASK,gh_run_id=$RUN_ID"
+        [ -n "$TICKET" ] && attrs="$attrs,ticket=$TICKET"
+        [ -n "$PR" ] && attrs="$attrs,pr=$PR"
+        {
+          echo "CLAUDE_CODE_ENABLE_TELEMETRY=1"
+          echo "OTEL_METRICS_EXPORTER=otlp"
+          echo "OTEL_LOGS_EXPORTER=otlp"
+          echo "OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf"
+          echo "OTEL_EXPORTER_OTLP_ENDPOINT=$OTLP_ENDPOINT"
+          echo "OTEL_EXPORTER_OTLP_HEADERS=$OTLP_HEADERS"
+          echo "OTEL_METRIC_EXPORT_INTERVAL=10000"
+          echo "OTEL_RESOURCE_ATTRIBUTES=$attrs"
+        } >> "$GITHUB_ENV"
+        echo "Telemetry on: exporting to Grafana Cloud ($attrs)."
