@@ -58,6 +58,11 @@ jobs:
       - uses: ./.github/actions/factory-setup
         with:
           linear-api-key: ${{ secrets.LINEAR_API_KEY }}
+          grafana-otlp-endpoint: ${{ secrets.GRAFANA_OTLP_ENDPOINT }}
+          grafana-otlp-instance-id: ${{ secrets.GRAFANA_OTLP_INSTANCE_ID }}
+          grafana-otlp-token: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+          task: implement
+          ticket: ${{ matrix.ticket }}
       - name: Run the implementer on ${{ matrix.ticket }}
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
