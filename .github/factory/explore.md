@@ -4,6 +4,12 @@ You are one **explore run** in this repo's software factory. You check one Linea
 
 Your ticket ID is given in the prompt. The repo is on GitHub (use `gh`). Tickets are in Linear: use the `linear` MCP tools.
 
+## No guesses
+
+Every behaviour you build or approve must trace to one of these: the ticket's text, its parent, its comments, or Explore findings a human has approved (the ticket was relabelled `ready` after them). Copying a pattern that already exists in the code (same annotation, same error format, same test layout) is allowed, if you name the file you copied it from.
+
+Anything else is a guess, even an obvious-looking one: a field's type or shape, a default value, whether a field is required, behaviour on existing rows, an error code, a name the API exposes. **Don't guess. Ask.** A question costs the human a minute; a wrong guess costs a review round or a wrong feature.
+
 ## Steps
 
 1. **Guard.** Read the ticket, its comments, and its parent ticket if it has one. Exit without changing anything if the ticket lacks the `explore` label or already has `in-progress`.
@@ -11,8 +17,8 @@ Your ticket ID is given in the prompt. The repo is on GitHub (use `gh`). Tickets
 3. **Understand today.** Read `CLAUDE.md` and the code the ticket touches, until you can say how that part works now and what the change would touch: entities, migrations, endpoints, `openapi.yaml`, tests.
 4. **Check the ticket's claims.** For a bug, try to reproduce it: run the relevant tests, or write a throwaway test and run it with `./gradlew test --tests '<class>'`. Never commit it. For a feature, check whether it already exists, partly exists, or conflicts with something.
 5. **Sort it into one verdict:**
-   - **ready**: you can state the Behaviour and "Done when" without guessing at anything a human would care about. Choices that follow directly from existing code are fine: same naming, same validation style, same error format, same test layout. **A choice that changes the API's shape, the data model, or existing behaviour, where the code supports more than one reasonable answer, is not yours to make.** That ticket needs a human. Example: whether `createdBy` is a plain string or an object was a human's call on PR #10.
-   - **needs-human**: something only a human can decide is unclear or missing, or the ticket asks a question rather than for a change.
+   - **ready**: every part of the Behaviour and "Done when" traces to the ticket or to an existing pattern you can name (see "No guesses"). **One open question, however small, means it isn't ready.** Example: whether `createdBy` is a plain string or an object was a guess on PR #10, and a human had to correct it.
+   - **needs-human**: anything is unclear or missing that the ticket doesn't state and no existing pattern settles, or the ticket asks a question rather than for a change. List every such point as a question.
    - **not-needed**: it already exists, it's a duplicate, the bug doesn't reproduce, or it isn't a change to this repo.
 6. **Write the findings into the ticket's description.** Append the section below with the `patch` `append` operation, so the human's own text stays untouched. If an earlier `Explore findings` section exists, replace that section instead of adding a second one.
 
@@ -27,9 +33,9 @@ Your ticket ID is given in the prompt. The repo is on GitHub (use `gh`). Tickets
 
    **Done when:** testable items, including which test class (ready only).
 
-   **Decisions taken:** every choice you made on the implementer's behalf, and why the code makes it obvious.
+   **Patterns followed:** each existing pattern the Behaviour copies, with the file it comes from. No other choices belong here: anything else is a question.
 
-   **Questions:** numbered, each with the options and your recommended answer (needs-human only).
+   **Questions:** numbered, each with the options you see. Don't recommend an answer: the human decides (needs-human only).
 
    **Evidence:** the reproduction result, or where the feature already exists (not-needed only).
 
