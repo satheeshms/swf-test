@@ -1,7 +1,7 @@
 name: Explore
 
 # The explore task: every 15 minutes, check up to 3 Linear tickets labelled `explore` against the codebase.
-# A ticket that's ready to build is relabelled `ready` and the run starts implement.yml for it.
+# A ticket that's ready to build is labelled `explored`; a human approves it by relabelling it `ready`.
 on:
   schedule:
     # Off the hour marks: GitHub delays or drops scheduled runs at :00 under load.
@@ -42,7 +42,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read         # an explore run never pushes
-      actions: write         # start implement.yml for tickets that are ready
     strategy:
       fail-fast: false
       max-parallel: 3

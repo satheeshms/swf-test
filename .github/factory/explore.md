@@ -39,9 +39,9 @@ Your ticket ID is given in the prompt. The repo is on GitHub (use `gh`). Tickets
    ```
 
 7. **Hand on.**
-   - **ready:** in one update, remove `in-progress` and add `ready`. Then start the implementer: `gh workflow run implement.yml -f ticket=<ID>`. Comment: "Explored: ready. Implementer started."
+   - **ready:** in one update, remove `in-progress` and add `explored`. Comment: "Explored: ready to build. Read the Explore findings, then relabel `ready` to start the implementer." Don't add `ready` yourself, and don't start the implementer: a human approves first.
    - **needs-human** or **not-needed:** in one update, remove `in-progress` and add `needs-human`. Comment with the verdict and the questions or evidence. Never cancel, close or mark the ticket a duplicate yourself: a human decides.
 
-To send a ticket back, a human answers in a comment, then relabels it `explore` to explore it again, or `ready` to build it straight away.
+A human then reads the findings. To build it, they relabel it `ready`. To have it explored again (after answering questions in a comment), they relabel it `explore`.
 
 End by printing at most 5 lines: the verdict, the number of questions, and the labels left on the ticket.
