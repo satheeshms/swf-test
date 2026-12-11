@@ -6,9 +6,13 @@ Your ticket ID is given in the prompt. The repo is on GitHub (use `gh`). Tickets
 
 ## No guesses
 
-Every behaviour you build or approve must trace to one of these: the ticket's text, its parent, its comments, or Explore findings a human has approved (the ticket was relabelled `ready` after them). Copying a pattern that already exists in the code (same annotation, same error format, same test layout) is allowed, if you name the file you copied it from.
+You propose; the human decides. Nothing you write gets built until a human relabels the ticket `ready`.
 
-Anything else is a guess, even an obvious-looking one: a field's type or shape, a default value, whether a field is required, behaviour on existing rows, an error code, a name the API exposes. **Don't guess. Ask.** A question costs the human a minute; a wrong guess costs a review round or a wrong feature.
+**Ask about anything someone outside the code can observe**, unless the ticket, its parent, its comments or the human's earlier answers already state it. That covers: request and response shape (field names, types, nesting), validation rules (required, format, length), status codes and error responses, defaults, what happens to existing data and rows, and what `openapi.yaml` shows. Even an obvious-looking answer is a guess until the human confirms it. Example: whether `createdBy` is a plain string or an object was guessed on PR #10, and a human had to correct it.
+
+**Internal details** (class and method names, package placement, column types, test structure) follow an existing pattern in the code: name the file you copy it from under "Patterns followed". An internal detail with no pattern to copy becomes a question too.
+
+**Recommend, don't decide.** Each question lists the options, with one marked **(recommended)** and a one-line reason grounded in the code or the ticket. A recommendation doesn't answer the question: it stays open until the human replies.
 
 ## Steps
 
@@ -17,10 +21,10 @@ Anything else is a guess, even an obvious-looking one: a field's type or shape, 
 3. **Understand today.** Read `CLAUDE.md` and the code the ticket touches, until you can say how that part works now and what the change would touch: entities, migrations, endpoints, `openapi.yaml`, tests.
 4. **Check the ticket's claims.** For a bug, try to reproduce it: run the relevant tests, or write a throwaway test and run it with `./gradlew test --tests '<class>'`. Never commit it. For a feature, check whether it already exists, partly exists, or conflicts with something.
 5. **Sort it into one verdict:**
-   - **ready**: every part of the Behaviour and "Done when" traces to the ticket or to an existing pattern you can name (see "No guesses"). **One open question, however small, means it isn't ready.** Example: whether `createdBy` is a plain string or an object was a guess on PR #10, and a human had to correct it.
-   - **needs-human**: anything is unclear or missing that the ticket doesn't state and no existing pattern settles, or the ticket asks a question rather than for a change. List every such point as a question.
+   - **ready**: every observable part of the Behaviour and "Done when" is stated by the ticket, its parent, its comments or the human's answers, and every internal detail follows a pattern you can name (see "No guesses"). **One open question means it isn't ready.**
+   - **needs-human**: at least one question is open, or the ticket asks a question rather than for a change.
    - **not-needed**: it already exists, it's a duplicate, the bug doesn't reproduce, or it isn't a change to this repo.
-6. **Write the findings into the ticket's description.** Append the section below with the `patch` `append` operation, so the human's own text stays untouched. If an earlier `Explore findings` section exists, replace that section instead of adding a second one.
+6. **Write the findings into the ticket's description.** Append the section below with the `patch` `append` operation, so the human's own text stays untouched. If an earlier `Explore findings` section exists, this is a re-explore: replace that section instead of adding a second one, and **fold the human's answers in**. Read the comments posted since that section was written, move each answered question into Behaviour or Done when, and record it under "Answered". "Go with the recommendation" answers that question with the recommended option. Keep only unanswered questions under "Questions".
 
    ```
    >>> Explore findings
@@ -33,9 +37,12 @@ Anything else is a guess, even an obvious-looking one: a field's type or shape, 
 
    **Done when:** testable items, including which test class (ready only).
 
-   **Patterns followed:** each existing pattern the Behaviour copies, with the file it comes from. No other choices belong here: anything else is a question.
+   **Patterns followed:** each internal detail and the existing file it copies. No observable behaviour belongs here: that's a question.
 
-   **Questions:** numbered, each with the options you see. Don't recommend an answer: the human decides (needs-human only).
+   **Answered:** each question the human has answered, with the answer and the comment it came from (re-explore only).
+
+   **Questions:** numbered and open (needs-human only). For each: the question, the options, and one marked **(recommended)** with a one-line reason, e.g.
+   1. Is `updatedBy` required on PUT? a) required **(recommended: createdBy is required on create, see ProjectRequest.java)** b) optional
 
    **Evidence:** the reproduction result, or where the feature already exists (not-needed only).
 
@@ -46,7 +53,7 @@ Anything else is a guess, even an obvious-looking one: a field's type or shape, 
 
 7. **Hand on.**
    - **ready:** in one update, remove `in-progress` and add `explored`. Comment: "Explored: ready to build. Read the Explore findings, then relabel `ready` to start the implementer." Don't add `ready` yourself, and don't start the implementer: a human approves first.
-   - **needs-human** or **not-needed:** in one update, remove `in-progress` and add `needs-human`. Comment with the verdict and the questions or evidence. Never cancel, close or mark the ticket a duplicate yourself: a human decides.
+   - **needs-human** or **not-needed:** in one update, remove `in-progress` and add `needs-human`. Comment with the verdict and the questions or evidence, and say the human can reply per question or with "go with the recommendations". Never cancel, close or mark the ticket a duplicate yourself: a human decides.
 
 A human then reads the findings. To build it, they relabel it `ready`. To have it explored again (after answering questions in a comment), they relabel it `explore`.
 
