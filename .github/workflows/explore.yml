@@ -1,0 +1,78 @@
+name: Explore
+
+# The explore task: every 15 minutes, check up to 3 Linear tickets labelled `explore` against the codebase.
+# A ticket that's ready to build is relabelled `ready` and the run starts implement.yml for it.
+on:
+  schedule:
+    # Off the hour marks: GitHub delays or drops scheduled runs at :00 under load.
+    - cron: "2,17,32,47 * * * *"
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: "Run on this ticket only, e.g. SAT-41 (it must still be labelled explore)"
+        required: false
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      tickets: ${{ steps.pick.outputs.tickets }}
+    steps:
+      - id: pick
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          TICKET: ${{ inputs.ticket }}
+        run: |
+          if [ -n "$TICKET" ]; then
+            echo "tickets=$(jq -cn --arg t "$TICKET" '[$t]')" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # shortcut: blockers are checked by each run's guard, not here; filter them here if blocked tickets waste runs.
+          query='{ issues(first: 3, filter: { team: { key: { eq: "SAT" } }, labels: { name: { eq: "explore" } }, state: { type: { nin: ["completed", "canceled"] } } }) { nodes { identifier } } }'
+          tickets=$(curl -sf https://api.linear.app/graphql \
+            -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" \
+            -d "$(jq -cn --arg q "$query" '{query: $q}')" | jq -c '[.data.issues.nodes[].identifier]')
+          echo "tickets=$tickets" >> "$GITHUB_OUTPUT"
+          echo "Picked: $tickets"
+
+  explore:
+    needs: pick
+    if: needs.pick.outputs.tickets != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read         # an explore run never pushes
+      actions: write         # start implement.yml for tickets that are ready
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        ticket: ${{ fromJSON(needs.pick.outputs.tickets) }}
+    concurrency:
+      group: explore-${{ matrix.ticket }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/factory-setup
+        with:
+          linear-api-key: ${{ secrets.LINEAR_API_KEY }}
+          grafana-otlp-endpoint: ${{ secrets.GRAFANA_OTLP_ENDPOINT }}
+          grafana-otlp-instance-id: ${{ secrets.GRAFANA_OTLP_INSTANCE_ID }}
+          grafana-otlp-token: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+          task: explore
+          ticket: ${{ matrix.ticket }}
+      - name: Explore ${{ matrix.ticket }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          claude -p "Follow .github/factory/explore.md. Your ticket is ${{ matrix.ticket }}." \
+            --mcp-config "$RUNNER_TEMP/mcp.json" \
+            --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear" \
+            --max-turns 100 \
+            --output-format json > "$RUNNER_TEMP/claude.json"
+      - name: Claude usage
+        if: always()
+        run: .github/factory/usage-summary.sh "$RUNNER_TEMP/claude.json"
