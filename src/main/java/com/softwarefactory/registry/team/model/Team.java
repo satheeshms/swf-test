@@ -50,6 +50,14 @@ public class Team {
 		this.distributionEmail = request.distributionEmail();
 	}
 
+	public void update(TeamRequest request) {
+		this.name = request.name();
+		this.slackId = request.slackId();
+		this.members.clear();
+		this.members.addAll(request.members());
+		this.distributionEmail = request.distributionEmail();
+	}
+
 	public UUID getId() {
 		return id;
 	}
