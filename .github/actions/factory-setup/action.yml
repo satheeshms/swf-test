@@ -21,11 +21,11 @@ inputs:
     required: false
     default: ''
   ticket:
-    description: Ticket ID (implement). Becomes the `ticket` metric attribute.
+    description: Ticket ID (explore and implement). Becomes the `ticket` metric attribute. When empty and `pr` is set, it is derived from the PR title or branch name.
     required: false
     default: ''
   pr:
-    description: PR number (review and rework). Becomes the `pr` metric attribute.
+    description: PR number (review and rework). Becomes the `pr` metric attribute, and the source of `ticket` when no ticket is passed.
     required: false
     default: ''
 runs:
@@ -56,10 +56,21 @@ runs:
         TICKET: ${{ inputs.ticket }}
         PR: ${{ inputs.pr }}
         RUN_ID: ${{ github.run_id }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         if [ -z "$OTLP_ENDPOINT" ] || [ -z "$OTLP_INSTANCE_ID" ] || [ -z "$OTLP_TOKEN" ]; then
           echo "Telemetry off: Grafana secrets not set."
           exit 0
+        fi
+        # No explicit ticket: read the ID from the PR title (SAT-12: ...), else its branch (user/sat-12-...).
+        if [ -z "$TICKET" ] && [ -n "$PR" ]; then
+          pr_json=$(gh pr view "$PR" --json title,headRefName 2>/dev/null || true)
+          title=$(jq -r '.title // empty' <<<"$pr_json" 2>/dev/null || true)
+          branch=$(jq -r '.headRefName // empty' <<<"$pr_json" 2>/dev/null || true)
+          TICKET=$(grep -oE -m1 '[A-Z]+-[0-9]+' <<<"$title" || true)
+          if [ -z "$TICKET" ]; then
+            TICKET=$(grep -oE -m1 '(^|/)[a-z]+-[0-9]+' <<<"$branch" | sed 's|^/||' | tr a-z A-Z || true)
+          fi
         fi
         # Env values must be single-line, or they could inject extra variables.
         case "$OTLP_ENDPOINT$OTLP_INSTANCE_ID$OTLP_TOKEN$TASK$TICKET$PR" in
