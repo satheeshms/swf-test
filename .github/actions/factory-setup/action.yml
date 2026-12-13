@@ -79,7 +79,7 @@ runs:
           echo "OTEL_LOGS_EXPORTER=otlp"
           echo "OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf"
           echo "OTEL_EXPORTER_OTLP_ENDPOINT=$OTLP_ENDPOINT"
-          echo "OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20$basic"
+          echo "OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic $basic"
           echo "OTEL_METRIC_EXPORT_INTERVAL=10000"
           echo "OTEL_RESOURCE_ATTRIBUTES=$attrs"
         } >> "$GITHUB_ENV"
