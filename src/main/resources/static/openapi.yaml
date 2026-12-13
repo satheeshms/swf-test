@@ -226,6 +226,14 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           $ref: '#/components/responses/Conflict'
+    delete:
+      summary: Delete a team
+      operationId: deleteTeam
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   responses:
     ValidationError:
@@ -235,7 +243,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     NotFound:
-      description: Project not found
+      description: Not found
       content:
         application/problem+json:
           schema:
