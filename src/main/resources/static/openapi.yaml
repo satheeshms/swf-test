@@ -201,7 +201,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
     put:
-      summary: Replace a team
+      summary: Update team
       operationId: updateTeam
       requestBody:
         required: true
