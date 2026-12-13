@@ -81,6 +81,8 @@ runs:
           echo "OTEL_EXPORTER_OTLP_ENDPOINT=$OTLP_ENDPOINT"
           echo "OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic $basic"
           echo "OTEL_METRIC_EXPORT_INTERVAL=10000"
+          # Grafana Cloud drops delta counters; Claude Code exports delta by default.
+          echo "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative"
           echo "OTEL_RESOURCE_ATTRIBUTES=$attrs"
         } >> "$GITHUB_ENV"
         echo "Telemetry on: exporting to Grafana Cloud ($attrs)."
