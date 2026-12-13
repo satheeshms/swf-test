@@ -314,7 +314,7 @@
     {
       "id": 7,
       "type": "table",
-      "title": "Spend by ticket (implement, explore)",
+      "title": "Spend by ticket",
       "gridPos": {
         "x": 0,
         "y": 13,
@@ -414,7 +414,7 @@
     {
       "id": 8,
       "type": "table",
-      "title": "Spend by PR (review, rework)",
+      "title": "Spend by PR",
       "gridPos": {
         "x": 12,
         "y": 13,
