@@ -12,9 +12,9 @@ Anything else is a guess, even an obvious-looking one: a field's type or shape, 
 
 ## Steps
 
-1. **Guard.** `gh pr view <PR> --json state,headRefOid,title,body,reviews`. Exit without posting if the PR is not open, or if a review whose body starts with `Automated review:` already exists for the current head commit (`headRefOid`).
+1. **Guard.** `gh pr view <PR> --json state,headRefOid,title,body,reviews`. Exit without posting if the PR is not open, or if a review whose body starts with `Automated review:` already exists for the current head commit (`headRefOid`) and no `Rework round` comment is newer than that review. (A rework round can end without a new commit, for example when it only re-ran CI.)
 2. **Read.** The Linear ticket, its comments and its parent ticket, if any. Then `CLAUDE.md`, the PR description, and the full diff (`gh pr diff <PR>`). Read the surrounding code wherever the diff alone isn't enough to judge.
-3. **Check the automated checks.** Find the latest CI run on the PR's branch (`gh run list --workflow ci.yml --branch <branch> --limit 1`). If it's still running, wait for it with `gh run watch <id>`. A failing or missing CI run is itself a finding.
+3. **Check the automated checks.** Find the latest dispatched CI run for the head commit: `gh run list --workflow ci.yml --branch <branch> --event workflow_dispatch --commit <headRefOid> --limit 1`. Ignore `pull_request` runs: on bot PRs they wait for approval and end `action_required` without running, which is expected. If the run is still queued or running, wait for it with `gh run watch <id>`. A failing or missing dispatched CI run is itself a finding.
 4. **Review against:**
    - **The ticket:** every item in its Behaviour and "Done when" sections is implemented, and each rule has a test. Nothing is built that the ticket didn't ask for. **Any behaviour that doesn't trace to the ticket or a named existing pattern is a guess, and a finding.** Say which decision it took, so the rework run can send it to a human instead of guessing again.
    - **Correctness:** edge cases, error responses, data that could be lost or exposed, and migrations that break existing rows.
